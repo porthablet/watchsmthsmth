@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Watchtower Terminal</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://unpkg.com/lightweight-charts/dist/lightweight-charts.standalone.production.js"></script>
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #131722;
+            color: #d1d4dc;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden; /* Locks screen for native app feel */
+        }
+        #tvchart {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 60vh;
+        }
+        /* Modern Glassmorphic AI Panel */
+        #ai-panel {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100vw;
+            height: 40vh;
+            background: rgba(19, 23, 34, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        h2 { margin-top: 0; font-size: 18px; color: #fff; }
+        p { font-size: 14px; line-height: 1.6; color: #a3b3bc; }
+    </style>
+</head>
+<body>
+
+    <div id="tvchart"></div>
+    <div id="ai-panel">
+        <h2>Tactical Analysis</h2>
+        <p id="ai-text">Loading Groq AI engine...</p>
+    </div>
+
+    <script>
+        // 1. Initialize Telegram Web App
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Force full screen
+        tg.ready();
+
+        // 2. Build the TradingView Chart Canvas
+        const chartOptions = {
+            layout: { textColor: '#d1d4dc', background: { type: 'solid', color: '#131722' } },
+            grid: { vertLines: { color: '#31363f' }, horzLines: { color: '#31363f' } },
+            crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+            rightPriceScale: { borderColor: '#31363f' },
+            timeScale: { borderColor: '#31363f', timeVisible: true },
+        };
+        const chart = LightweightCharts.createChart(document.getElementById('tvchart'), chartOptions);
+        
+        // 3. Create the Candlestick Series
+        const candleSeries = chart.addCandlestickSeries({
+            upColor: '#26a69a', downColor: '#ef5350', 
+            borderVisible: false, wickUpColor: '#26a69a', wickDownColor: '#ef5350'
+        });
+
+        // 4. Data Bridge: Listen for data from the Python Bot
+        // In production, this fetches from your Python API. For testing, we inject dummy data.
+        const urlParams = new URLSearchParams(window.location.search);
+        const ticker = urlParams.get('ticker') || 'ASSET';
+        
+        // Example dynamic load
+        document.getElementById('ai-text').innerText = `Awaiting algorithmic data for ${ticker}. The chart above is fully interactive—pinch to zoom or drag to pan history.`;
+    </script>
+</body>
+</html>
